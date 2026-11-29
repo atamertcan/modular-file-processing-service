@@ -19,54 +19,44 @@ def _to_number(cell):
 
 
 def process(path):
-    # KAYNAK: network/Week10/04/client/client.py -> with open(filePath, 'rb') as f: content = f.read()
-    #   -> olduğu gibi alındı.
     with open(path, "rb") as f:
         raw = f.read()
-    # KAYNAK: yok -> "utf-8-sig" isteğe bağlı UTF-8 BOM'u atar (belge: "BOM kabul edilir").
     try:
-        text = raw.decode("utf-8-sig")  # an optional UTF-8 BOM is allowed
+        text = raw.decode("utf-8-sig")  #optional UTF-8 BOM is allowed
     except UnicodeDecodeError:
         raise ProcessingError("INVALID_ENCODING", "File is not valid UTF-8")
-
-    # KAYNAK: yok -> belge: "tırnaklı alanlar ve kaçışlı ayırıcılar standart CSV'ye göre;
-    #   tamamen boş kayıtlar (alanı olmayan) yok sayılır; ,, gibi ayırıcı içeren kayıt veri satırıdır".
     try:
         # standard CSV: quoted fields and escaped delimiters
         records = [row for row in csv.reader(io.StringIO(text, newline=""))
-                   if len(row) > 0]  # ignore completely blank records (no fields)
+                   if len(row) > 0]  #ignore blank records
     except csv.Error as e:
         raise ProcessingError("INVALID_CSV", f"Malformed CSV: {e}")
 
     if not records:
         raise ProcessingError("INVALID_CSV", "CSV file has no header row")
 
-    # KAYNAK: yok -> belge: "başlık adları kırpıldıktan sonra boş olmayan ve benzersiz".
     header = [name.strip() for name in records[0]]
     if any(name == "" for name in header):
         raise ProcessingError("INVALID_CSV", "Header contains an empty column name")
     if len(set(header)) != len(header):
         raise ProcessingError("INVALID_CSV", "Header contains duplicate column names")
 
-    # KAYNAK: yok -> belge: "her veri satırında başlıktaki kadar alan olmalı, yoksa iş FAILED".
-    data_rows = records[1:]  # a row like ",," has fields, so it is a data row
+    data_rows = records[1:]
     for index, row in enumerate(data_rows, start=2):
         if len(row) != len(header):
             raise ProcessingError(
                 "INVALID_CSV",
                 f"Record {index} has {len(row)} fields, header has {len(header)}")
 
-    # KAYNAK: yok -> belge: sütun özeti; sayısal sütunda value_count/min/max/mean
-    #   (mean ondalık ROUND_HALF_UP ile 2 haneye), diğerlerinde non_empty_count.
     columns = []
     for col, name in enumerate(header):
         values = [row[col].strip() for row in data_rows]
-        non_empty = [v for v in values if v != ""]  # whitespace-only cells are empty
+        non_empty = [v for v in values if v != ""]
         numbers = [_to_number(v) for v in non_empty]
 
         if non_empty and all(n is not None for n in numbers):
             with localcontext() as ctx:
-                ctx.prec = 1000  # exact sum for any finite float-range value
+                ctx.prec = 1000  #exact sum for any finite float-range value
                 mean = (sum(numbers) / len(numbers)).quantize(Decimal("0.01"),
                                                              rounding=ROUND_HALF_UP)
             columns.append({
