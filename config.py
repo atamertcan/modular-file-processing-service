@@ -21,9 +21,6 @@ MAX_FILE_SIZE = 10 * 1024 * 1024 #10mb max
 MAX_MESSAGE_SIZE = 64 * 1024 # 64kb max
 CHUNK_SIZE = 4096
 
-SOCKET_TIMEOUT = 30
-RPC_TIMEOUT = 120
-
 #for path
 def jobs_dir():
     return os.path.join(DATA_DIR, "jobs")
