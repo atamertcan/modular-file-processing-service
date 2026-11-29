@@ -11,7 +11,7 @@ def process(path):
         raise ProcessingError("INVALID_ENCODING", "File is not valid UTF-8")
 
     return {
-        "character_count": len(text),         # Unicode characters after UTF-8 decoding
-        "word_count": len(text.split()),      # whitespace-separated tokens
-        "line_count": len(text.splitlines()),  # an empty file has zero lines
+        "character_count": len(text),
+        "word_count": len(text.split()),
+        "line_count": len(text.splitlines()),
     }
