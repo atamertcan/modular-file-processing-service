@@ -1,13 +1,6 @@
 import logging
 import os
-from datetime import datetime
 import config
-
-#functions that want to receive every event
-_listeners = []
-
-def add_listener(callback):
-    _listeners.append(callback)
 
 class EventLogger:
     def __init__(self, component):
@@ -32,16 +25,6 @@ class EventLogger:
             parts.append(f"job_id={job_id}")
         parts += [f"{key}={value}" for key, value in details.items()]
         self.logger.log(level, " | ".join(parts))
-
-        #the same event as a dict, so the monitor can send it as JSON
-        record = {"time": datetime.now().isoformat(timespec="seconds"),
-                  "level": logging.getLevelName(level), "event": event, "job_id": job_id}
-        record.update({key: str(value) for key, value in details.items()})
-        for callback in _listeners:
-            try:
-                callback(record)
-            except Exception:
-                pass
 
     #shortcuts for the WARNING and ERROR levels
     def error(self, event, job_id=None, **details):
