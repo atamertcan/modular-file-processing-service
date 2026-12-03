@@ -12,7 +12,6 @@ BIND_HOST = os.environ.get("BIND_HOST", "127.0.0.1")
 API_PORT = int(os.environ.get("API_PORT", 5000)) #REST API (Flask)
 FILE_PORT = int(os.environ.get("FILE_PORT", 5001)) #TCP file-transfer service
 RPC_PORT = int(os.environ.get("RPC_PORT", 5002)) #RPC
-MONITOR_PORT = int(os.environ.get("MONITOR_PORT", 5003)) #monitor
 
 #address the REST API uses to reach the RPC worker
 WORKER_HOST = os.environ.get("WORKER_HOST", "127.0.0.1")
